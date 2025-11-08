@@ -1,0 +1,35 @@
+version: "3.8"
+
+services:
+  mysql-master:
+    image: mysql:8.0
+    container_name: mysql-master
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: mydb
+      MYSQL_USER: userku
+      MYSQL_PASSWORD: passku
+    ports:
+      - "3307:3306"
+    volumes:
+      - master_data:/var/lib/mysql
+      - ./master/my.cnf:/etc/mysql/conf.d/my.cnf
+
+  mysql-replica:
+    image: mysql:8.0
+    container_name: mysql-replica
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+    depends_on:
+      - mysql-master
+    ports:
+      - "3308:3306"
+    volumes:
+      - replica_data:/var/lib/mysql
+      - ./replica/my.cnf:/etc/mysql/conf.d/my.cnf
+
+volumes:
+  master_data:
+  replica_data:
